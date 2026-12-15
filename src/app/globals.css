@@ -1,232 +1,258 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
-@theme {
-  --font-oxanium: var(--font-oxanium);
-  --font-sans: Inter, system-ui, sans-serif;
-
-  --color-primary-50: #fdf2f2;
-  --color-primary-100: #fde3e3;
-  --color-primary-200: #fbb8b8;
-  --color-primary-300: #f98080;
-  --color-primary-400: #f65454;
-  --color-primary-500: #e41e1e;
-  --color-primary-600: #c81e1e;
-  --color-primary-700: #a41919;
-  --color-primary-800: #7c1e1e;
-  --color-primary-900: #641717;
-  --color-primary-950: #4c1111;
-
-  --color-secondary-50: #f5f6f7;
-  --color-secondary-100: #ebedf0;
-  --color-secondary-200: #d2d5dd;
-  --color-secondary-300: #b3b7c4;
-  --color-secondary-400: #606377;
-  --color-secondary-500: #343541;
-  --color-secondary-600: #2b2c36;
-  --color-secondary-700: #24252d;
-  --color-secondary-800: #1e1f24;
-  --color-secondary-900: #18181c;
-  --color-secondary-950: #121215;
-
-  --color-accent-50: #e9eaef;
-  --color-accent-100: #d3d5df;
-  --color-accent-200: #bcbfcf;
-  --color-accent-300: #a6aabf;
-  --color-accent-400: #8f94af;
-  --color-accent-500: #606375;
-  --color-accent-600: #4d4f5e;
-  --color-accent-700: #3a3c47;
-  --color-accent-800: #272830;
-  --color-accent-900: #131419;
-  --color-accent-950: #0a0a0d;
-
-  --color-neutral-50: #e6e6e6;
-  --color-neutral-100: #d9d9d9;
-  --color-neutral-200: #bfbfbf;
-  --color-neutral-300: #a6a6a6;
-  --color-neutral-400: #8c8c8c;
-  --color-neutral-500: #121212;
-  --color-neutral-600: #0f0f0f;
-  --color-neutral-700: #0c0c0c;
-  --color-neutral-800: #090909;
-  --color-neutral-900: #060606;
-  --color-neutral-950: #030303;
-
-  --color-success-50: #eef4f7;
-  --color-success-100: #dde9ef;
-  --color-success-200: #bbd3df;
-  --color-success-300: #99bdcf;
-  --color-success-400: #77a7bf;
-  --color-success-500: #7590a9;
-  --color-success-600: #5e7387;
-  --color-success-700: #475665;
-  --color-success-800: #2f3a44;
-  --color-success-900: #181d22;
-  --color-success-950: #0c0e11;
-
-  --color-error-50: #f9ecec;
-  --color-error-100: #f3d9d9;
-  --color-error-200: #e8b3b3;
-  --color-error-300: #dd8d8d;
-  --color-error-400: #d27676;
-  --color-error-500: #c95f5f;
-  --color-error-600: #a14c4c;
-  --color-error-700: #793939;
-  --color-error-800: #512626;
-  --color-error-900: #291313;
-  --color-error-950: #150909;
-
-  --color-warning-50: #f7ece3;
-  --color-warning-100: #f0d9c7;
-  --color-warning-200: #e6b38f;
-  --color-warning-300: #e0a176;
-  --color-warning-400: #dc9769;
-  --color-warning-500: #d98e5d;
-  --color-warning-600: #b0724a;
-  --color-warning-700: #875638;
-  --color-warning-800: #5d3a25;
-  --color-warning-900: #2e1d13;
-  --color-warning-950: #170f09;
-
-  --color-info-50: #f4eef9;
-  --color-info-100: #e9ddf3;
-  --color-info-200: #d3bbe7;
-  --color-info-300: #bd99db;
-  --color-info-400: #b38ad4;
-  --color-info-500: #a97bcd;
-  --color-info-600: #8762a4;
-  --color-info-700: #654a7b;
-  --color-info-800: #443152;
-  --color-info-900: #221929;
-  --color-info-950: #110c14;
-
-  --color-background-light: #ebebeb;
-  --color-background-dark: #121212;
-  --color-background-paper: #ffffff;
-  --color-background-paperDark: #1e1e1e;
-  --color-background-subtle: #f5f5f5;
-  --color-background-subtleDark: #1a1a1a;
-  --color-background-elevated: #dbdbdb;
-  --color-background-elevatedDark: #262626;
-  --color-background-overlay: rgba(255, 255, 255, 0.8);
-  --color-background-overlayDark: rgba(0, 0, 0, 0.8);
-
-  --color-text-primary: #0f172a;
-  --color-text-primaryDark: #f8fafc;
-  --color-text-secondary: #475569;
-  --color-text-secondaryDark: #94a3b8;
-  --color-text-disabled: #9ca3af;
-  --color-text-disabledDark: #6b7280;
-  --color-text-link: #2563eb;
-  --color-text-linkDark: #60a5fa;
-  --color-text-code: #6d28d9;
-  --color-text-codeDark: #a78bfa;
-  --color-text-dark: #0f172a;
-  --color-text-light: #f8fafc;
-
-  --color-particles-light: #d3d3d3;
-  --color-particles-dark: #252525;
-
-  --breakpoint-xs: 475px;
-  --breakpoint-sm: 640px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
+:root,
+[data-theme="dark"] {
+  --background: #07090c;
+  --foreground: #e8eef5;
+  --hud-accent: #6ef0e8;
+  --hud-accent-hot: #ff6b4a;
+  --hud-muted: rgba(180, 220, 230, 0.55);
+  --hud-icon-bg: rgba(8, 18, 22, 0.35);
+  --hud-icon-border: rgba(110, 240, 232, 0.45);
+  --hud-glow: rgba(110, 240, 232, 0.55);
+  --hud-glow-soft: rgba(110, 240, 232, 0.18);
+  --overlay-hint: rgba(232, 238, 245, 0.85);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+[data-theme="light"] {
+  --background: #d9e2ea;
+  --foreground: #12161c;
+  --hud-accent: #0d7a74;
+  --hud-accent-hot: #c4452d;
+  --hud-muted: rgba(20, 40, 50, 0.55);
+  --hud-icon-bg: rgba(255, 255, 255, 0.45);
+  --hud-icon-border: rgba(13, 122, 116, 0.45);
+  --hud-glow: rgba(13, 122, 116, 0.35);
+  --hud-glow-soft: rgba(13, 122, 116, 0.12);
+  --overlay-hint: rgba(18, 22, 28, 0.8);
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body {
+  height: 100%;
 }
 
-/* Custom scrollbar for the chat */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  overflow: hidden;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(30, 30, 30, 0.8);
-  border-radius: 10px;
+#__next,
+main {
+  height: 100%;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(107, 114, 128, 0.8);
-  border-radius: 10px;
+/* Keep the R3F canvas filling its viewport — default HTML canvas is 300×150. */
+#fps-canvas canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 114, 128, 1);
+body.is-walking {
+  cursor: none;
 }
 
-/* For Firefox */
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(107, 114, 128, 0.8) rgba(30, 30, 30, 0.8);
-}
-
-@keyframes voice-bar {
-  0%,
-  100% {
-    transform: scaleY(0.4);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.animate-voice-bar {
-  animation: voice-bar 0.8s ease-in-out infinite;
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  70% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-
-.animate-pulse-ring::before {
-  content: "";
+/* —— Cyberpunk corner HUD (CP2077-style) —— */
+.hud-root {
+  pointer-events: none;
   position: absolute;
-  inset: -4px;
-  border-radius: 9999px;
-  border: 2px solid #e41e1e;
-  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
 }
 
-.animate-pulse-ring::after {
-  content: "";
+.hud-root.is-interactive .hud-hit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hud-vignette {
+  pointer-events: none;
   position: absolute;
-  inset: -4px;
-  border-radius: 9999px;
-  border: 2px solid #e41e1e;
-  animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  animation-delay: 0.6s;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 45%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  opacity: 0.7;
+}
+
+[data-theme="light"] .hud-vignette {
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 45%,
+    transparent 55%,
+    rgba(20, 40, 60, 0.18) 100%
+  );
+}
+
+.hud-dock-left {
+  position: absolute;
+  left: 1.35rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  transform: perspective(700px) rotateY(10deg) rotateX(6deg);
+  transform-origin: bottom left;
+}
+
+.hud-dock-right {
+  position: absolute;
+  right: 1.35rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  transform: perspective(700px) rotateY(-10deg) rotateX(6deg);
+  transform-origin: bottom right;
+  text-align: right;
+}
+
+.hud-icon-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.hud-icon-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.hud-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  border: 1px solid var(--hud-icon-border);
+  border-radius: 0.2rem;
+  background: var(--hud-icon-bg);
+  color: var(--hud-accent);
+  box-shadow:
+    0 0 10px var(--hud-glow-soft),
+    inset 0 0 8px var(--hud-glow-soft);
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease,
+    transform 120ms ease;
+}
+
+.hud-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--hud-glow));
+}
+
+.hud-root.is-interactive .hud-icon:hover {
+  color: #fff;
+  border-color: var(--hud-accent);
+  background: color-mix(in srgb, var(--hud-accent) 18%, transparent);
+  box-shadow:
+    0 0 16px var(--hud-glow),
+    inset 0 0 10px var(--hud-glow-soft);
+  transform: translateY(-1px);
+}
+
+.hud-icon:focus-visible {
+  outline: 1px solid var(--hud-accent);
+  outline-offset: 2px;
+}
+
+.hud-icon.is-active {
+  color: #fff;
+  border-color: var(--hud-accent);
+  box-shadow:
+    0 0 14px var(--hud-glow),
+    inset 0 0 12px var(--hud-glow-soft);
+}
+
+.hud-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.hud-prompt {
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-accent-hot);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--hud-accent-hot) 45%, transparent);
+}
+
+.hud-prompt span {
+  color: var(--hud-muted);
+  margin-left: 0.35rem;
+}
+
+.hud-track-chip {
+  max-width: 11rem;
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 8px var(--hud-glow);
+  opacity: 0.9;
+}
+
+.hud-mode-hint {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 1.35rem;
+  z-index: 25;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--hud-accent) 35%, transparent);
+  border-radius: 0.15rem;
+  background: color-mix(in srgb, #041014 70%, transparent);
+  color: var(--overlay-hint);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+[data-theme="light"] .hud-mode-hint {
+  background: color-mix(in srgb, #ffffff 70%, transparent);
+}
+
+@media (max-width: 640px) {
+  .hud-dock-left {
+    left: 0.75rem;
+    bottom: 1rem;
+  }
+
+  .hud-dock-right {
+    right: 0.75rem;
+    bottom: 1rem;
+  }
+
+  .hud-icon {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
 }

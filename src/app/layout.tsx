@@ -1,29 +1,27 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+
 import "./globals.css";
 
-import { Analytics } from "@vercel/analytics/next";
-import type { Metadata } from "next";
-import { Oxanium } from "next/font/google";
-
-const oxanium = Oxanium({
-  variable: "--font-oxanium",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
-  display: "swap",
-  weight: ["300", "400"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Pavan Hutagi | Frontend Engineer & Architect",
-  description:
-    "Portfolio of Pavan Hutagi — Frontend Engineer & Architect with 7+ years of experience building scalable, high-performance web applications. UI/UX & Graphic Designer based in Bengaluru.",
+  title: "Portfolio — 3D Starter",
+  description: "Blank-canvas Next.js + Three.js portfolio scaffold",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${oxanium.className} antialiased`}>
-        {children}
-        <Analytics />
-      </body>
+    <html lang="en" data-theme="dark">
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
     </html>
   );
 }
