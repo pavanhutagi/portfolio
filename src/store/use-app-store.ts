@@ -17,6 +17,12 @@ type AppState = {
   stop: () => void;
   nextTrack: () => void;
   prevTrack: () => void;
+
+  /** First-person bike on the far-edge loop. */
+  riding: boolean;
+  nearBike: boolean;
+  setRiding: (riding: boolean) => void;
+  setNearBike: (nearBike: boolean) => void;
 };
 
 function readStoredTheme(): ThemeMode {
@@ -54,6 +60,17 @@ export const useAppStore = create<AppState>((set, get) => ({
       trackIndex: (state.trackIndex - 1 + playlist.length) % playlist.length,
       isPlaying: true,
     })),
+
+  riding: false,
+  nearBike: false,
+  setRiding: (riding) => {
+    if (get().riding === riding) return;
+    set({ riding });
+  },
+  setNearBike: (nearBike) => {
+    if (get().nearBike === nearBike) return;
+    set({ nearBike });
+  },
 }));
 
 /** Hydrate theme from localStorage after mount (avoids SSR mismatch). */

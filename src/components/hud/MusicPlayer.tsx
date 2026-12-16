@@ -71,43 +71,61 @@ export function MusicAudio() {
 
 export function MusicControls() {
   const isPlaying = useAppStore((s) => s.isPlaying);
+  const trackIndex = useAppStore((s) => s.trackIndex);
   const play = useAppStore((s) => s.play);
   const stop = useAppStore((s) => s.stop);
   const nextTrack = useAppStore((s) => s.nextTrack);
   const prevTrack = useAppStore((s) => s.prevTrack);
+  const track = playlist[trackIndex] ?? playlist[0];
 
   return (
-    <div className="hud-icon-row">
-      <button
-        type="button"
-        className="hud-icon hud-hit"
-        aria-label="Previous track"
-        title="Previous track ([)"
-        onClick={prevTrack}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <IconPrev />
-      </button>
-      <button
-        type="button"
-        className={`hud-icon hud-hit${isPlaying ? " is-active" : ""}`}
-        aria-label={isPlaying ? "Stop music" : "Play music"}
-        title="Play / Stop (M)"
-        onClick={() => (isPlaying ? stop() : play())}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        {isPlaying ? <IconStop /> : <IconPlay />}
-      </button>
-      <button
-        type="button"
-        className="hud-icon hud-hit"
-        aria-label="Next track"
-        title="Next track (])"
-        onClick={nextTrack}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <IconNext />
-      </button>
+    <div className={`hud-player${isPlaying ? " is-live" : ""}`} role="group" aria-label="Music player">
+      <div className="hud-player-controls">
+        <button
+          type="button"
+          className="hud-player-btn hud-hit"
+          aria-label="Previous track"
+          title="Previous track ([)"
+          onClick={prevTrack}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <IconPrev />
+        </button>
+        <button
+          type="button"
+          className="hud-player-btn hud-hit"
+          aria-label={isPlaying ? "Stop music" : "Play music"}
+          title="Play / Stop (M)"
+          onClick={() => (isPlaying ? stop() : play())}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          {isPlaying ? <IconStop /> : <IconPlay />}
+        </button>
+        <button
+          type="button"
+          className="hud-player-btn hud-hit"
+          aria-label="Next track"
+          title="Next track (])"
+          onClick={nextTrack}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <IconNext />
+        </button>
+      </div>
+      <div className="hud-player-readout">
+        <span className="hud-player-kicker">
+          {isPlaying ? "Live" : "Audio"}
+          <span className="hud-player-eq" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </span>
+        <span className="hud-player-title" title={track.title}>
+          {track.title}
+        </span>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["three"],
+  transpilePackages: ["three", "postprocessing", "@react-three/postprocessing"],
 };
 
 export default nextConfig;

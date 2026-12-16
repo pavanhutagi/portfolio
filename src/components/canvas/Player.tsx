@@ -7,14 +7,15 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import type { PointerLockControls as PointerLockControlsImpl } from "three-stdlib";
 
+import { useAppStore } from "@/store/use-app-store";
+
+import { canWalk } from "./track-path";
+
 /** Eye height in meters — camera Y is locked here so the visitor never falls. */
 export const EYE_HEIGHT = 1.6;
 
 /** Walking speed in meters per second. */
 const MOVE_SPEED = 5;
-
-/** Half-extent of the walkable ground (ground mesh is 100×100). */
-const WORLD_HALF = 48;
 
 /**
  * Drei binds click→lock to `document` unless `selector` is set. Use a
@@ -75,7 +76,27 @@ export function Player({ onLockChange }: PlayerProps) {
     return () => canvas.removeEventListener("click", onCanvasClick);
   }, [gl]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.code !== "KeyE") return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+
+      const { riding, nearBike, setRiding } = useAppStore.getState();
+      if (!riding && !nearBike) return;
+      event.preventDefault();
+      if (!riding) controlsRef.current?.lock();
+      setRiding(!riding);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   useFrame((_, delta) => {
+    if (useAppStore.getState().riding) return;
+
     const controls = controlsRef.current;
     if (!controls?.isLocked) return;
 
@@ -99,12 +120,19 @@ export function Player({ onLockChange }: PlayerProps) {
 
     if (wish.current.lengthSq() > 0) {
       wish.current.normalize().multiplyScalar(MOVE_SPEED * Math.min(delta, 0.05));
-      camera.position.add(wish.current);
+      const nx = camera.position.x + wish.current.x;
+      const nz = camera.position.z + wish.current.z;
+      if (canWalk(nx, nz)) {
+        camera.position.x = nx;
+        camera.position.z = nz;
+      } else if (canWalk(nx, camera.position.z)) {
+        camera.position.x = nx;
+      } else if (canWalk(camera.position.x, nz)) {
+        camera.position.z = nz;
+      }
     }
 
     camera.position.y = EYE_HEIGHT;
-    camera.position.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, camera.position.x));
-    camera.position.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, camera.position.z));
   });
 
   return <PointerLockControls ref={controlsRef} selector={DISABLE_DREI_CLICK_LOCK} />;

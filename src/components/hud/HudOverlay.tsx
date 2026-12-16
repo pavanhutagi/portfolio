@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-import { playlist } from "@/configs/playlist";
 import { hydrateTheme, useAppStore } from "@/store/use-app-store";
 
 import { MusicAudio, MusicControls } from "./MusicPlayer";
@@ -20,9 +19,8 @@ export function HudOverlay({ interactive }: HudOverlayProps) {
   const stop = useAppStore((s) => s.stop);
   const nextTrack = useAppStore((s) => s.nextTrack);
   const prevTrack = useAppStore((s) => s.prevTrack);
-  const trackIndex = useAppStore((s) => s.trackIndex);
-  const track = playlist[trackIndex] ?? playlist[0];
-
+  const riding = useAppStore((s) => s.riding);
+  const nearBike = useAppStore((s) => s.nearBike);
   useEffect(() => {
     hydrateTheme();
   }, []);
@@ -79,10 +77,15 @@ export function HudOverlay({ interactive }: HudOverlayProps) {
         </div>
 
         <div className="hud-dock-right" aria-label="HUD status">
-          <p className="hud-track-chip" title={track.title}>
-            {isPlaying ? `Live · ${track.title}` : track.title}
-          </p>
-          {interactive ? (
+          {riding ? (
+            <p className="hud-prompt">
+              Hop off<span>[E]</span>
+            </p>
+          ) : nearBike ? (
+            <p className="hud-prompt">
+              Hop on<span>[E]</span>
+            </p>
+          ) : interactive ? (
             <p className="hud-prompt">
               Walk<span>[Click world]</span>
             </p>

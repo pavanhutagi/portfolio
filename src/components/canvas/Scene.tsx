@@ -6,6 +6,7 @@ import { KeyboardControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 
 import { HudOverlay } from "@/components/hud/HudOverlay";
+import { useAppStore } from "@/store/use-app-store";
 
 import { Experience } from "./Experience";
 import { EYE_HEIGHT, movementKeyMap } from "./Player";
@@ -26,6 +27,8 @@ function hasWebGL(): boolean {
 export function Scene() {
   const [webglReady, setWebglReady] = useState(true);
   const [locked, setLocked] = useState(false);
+  const riding = useAppStore((s) => s.riding);
+  const nearBike = useAppStore((s) => s.nearBike);
   const onLockChange = useCallback((next: boolean) => setLocked(next), []);
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function Scene() {
         <div className="absolute inset-0">
           <Canvas
             style={{ width: "100%", height: "100%" }}
-            camera={{ position: [0, EYE_HEIGHT, 8], fov: 70, near: 0.1, far: 200 }}
+            camera={{ position: [0, EYE_HEIGHT, 8], fov: 70, near: 0.1, far: 1100 }}
             dpr={[1, 1.5]}
             gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
             onCreated={({ gl }) => {
@@ -63,9 +66,13 @@ export function Scene() {
       <HudOverlay interactive={!locked} />
 
       <p className="hud-mode-hint">
-        {locked
-          ? "Walk mode — Esc for cursor"
-          : "Cursor mode — use HUD icons · click world to walk"}
+        {riding
+          ? "Ride mode — WASD · E to hop off"
+          : nearBike
+            ? "Hop on the bike — E"
+            : locked
+              ? "Walk mode — Esc for cursor"
+              : "Cursor mode — click world to walk · track off the far edge"}
       </p>
     </div>
   );
