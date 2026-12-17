@@ -12,12 +12,15 @@ import { useAppStore } from "@/store/use-app-store";
 
 import { EYE_HEIGHT } from "./Player";
 import type { MovementKey } from "./Player";
-import { CRANK, CRANK_X, CRANK_Y, rideState } from "./ride-state";
+import { CRANK, CRANK_X, CRANK_Y, crankAngle, rideState } from "./ride-state";
 import { buildTrackGeometries } from "./track-geometry";
 import {
+  GATE_HALF_LENGTH,
+  GATE_SIDE,
   HALF_WIDTH,
-  MOUNT_DISTANCE,
+  RAIL_OFFSET,
   TRACK_LENGTH,
+  barrierBlocks,
   bodyYaw,
   canWalk,
   headingYaw,
@@ -107,32 +110,27 @@ export function Track({ night }: TrackProps) {
         />
       </mesh>
 
-      <StartLamps night={night} />
+      <GateLamps night={night} />
       <BikeAnchor night={night} spinning={riding} />
       <RideController />
     </group>
   );
 }
 
-function StartLamps({ night }: { night: boolean }) {
-  const p = poseAt(MOUNT_DISTANCE);
-  const posts = [-1, 1].map((side) => {
-    const reach = HALF_WIDTH + 0.7;
+function GateLamps({ night }: { night: boolean }) {
+  const posts = [-1, 1].map((sign) => {
+    const p = poseAt(sign * GATE_HALF_LENGTH);
     return {
-      x: p.x + p.rx * side * reach,
-      z: p.z + p.rz * side * reach,
+      x: p.x + p.rx * GATE_SIDE * RAIL_OFFSET,
+      z: p.z + p.rz * GATE_SIDE * RAIL_OFFSET,
     };
   });
 
   return (
     <>
       {posts.map((post) => (
-        <group key={`${post.x.toFixed(2)}-${post.z.toFixed(2)}`} position={[post.x, 0.04, post.z]}>
-          <mesh position={[0, 0.62, 0]}>
-            <boxGeometry args={[0.08, 1.24, 0.08]} />
-            <meshStandardMaterial color={night ? "#cfc6b8" : "#d5cec2"} roughness={0.7} />
-          </mesh>
-          <mesh position={[0, 1.28, 0]}>
+        <group key={`${post.x.toFixed(2)}-${post.z.toFixed(2)}`} position={[post.x, 0, post.z]}>
+          <mesh position={[0, 1.24, 0]}>
             <boxGeometry args={[0.16, 0.06, 0.16]} />
             <meshStandardMaterial
               color="#fff4e2"
@@ -169,10 +167,10 @@ function RideController() {
       if (wasRiding.current) {
         const p = poseAt(rideState.progress);
         rideState.speed = 0;
-        const side = 1.4;
+        const side = GATE_SIDE * 1.6;
         let x = p.x + p.rx * side;
         let z = p.z + p.rz * side;
-        if (!canWalk(x, z)) {
+        if (!canWalk(x, z) || barrierBlocks(p.x, p.z, x, z)) {
           x = p.x;
           z = p.z;
         }
@@ -225,7 +223,7 @@ function RideController() {
     const tx = p.tx * rideState.nose;
     const tz = p.tz * rideState.nose;
     const bob =
-      Math.sin(rideState.distance * 2.6) * 0.008 * Math.min(Math.abs(rideState.speed) / 6, 1);
+      Math.sin(rideState.distance * 0.85) * 0.01 * Math.min(Math.abs(rideState.speed) / 8, 1);
     rideState.bob = bob;
 
     camera.position.set(
@@ -279,7 +277,7 @@ function BikeAnchor({ night, spinning }: { night: boolean; spinning: boolean }) 
       p.z + p.rz * rideState.offset
     );
     group.rotation.set(0, bodyYaw(tx, tz), 0);
-    if (crank.current) crank.current.rotation.z = spinning ? rideState.distance / CRANK : 0;
+    if (crank.current) crank.current.rotation.z = spinning ? crankAngle(rideState.distance) : 0;
   }, 1);
 
   return (

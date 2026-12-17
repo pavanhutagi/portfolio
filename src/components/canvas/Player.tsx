@@ -9,7 +9,7 @@ import type { PointerLockControls as PointerLockControlsImpl } from "three-stdli
 
 import { useAppStore } from "@/store/use-app-store";
 
-import { canWalk } from "./track-path";
+import { barrierBlocks, canWalk } from "./track-path";
 
 /** Eye height in meters — camera Y is locked here so the visitor never falls. */
 export const EYE_HEIGHT = 1.6;
@@ -120,14 +120,16 @@ export function Player({ onLockChange }: PlayerProps) {
 
     if (wish.current.lengthSq() > 0) {
       wish.current.normalize().multiplyScalar(MOVE_SPEED * Math.min(delta, 0.05));
-      const nx = camera.position.x + wish.current.x;
-      const nz = camera.position.z + wish.current.z;
-      if (canWalk(nx, nz)) {
+      const ox = camera.position.x;
+      const oz = camera.position.z;
+      const nx = ox + wish.current.x;
+      const nz = oz + wish.current.z;
+      if (canWalk(nx, nz) && !barrierBlocks(ox, oz, nx, nz)) {
         camera.position.x = nx;
         camera.position.z = nz;
-      } else if (canWalk(nx, camera.position.z)) {
+      } else if (canWalk(nx, oz) && !barrierBlocks(ox, oz, nx, oz)) {
         camera.position.x = nx;
-      } else if (canWalk(camera.position.x, nz)) {
+      } else if (canWalk(ox, nz) && !barrierBlocks(ox, oz, ox, nz)) {
         camera.position.z = nz;
       }
     }

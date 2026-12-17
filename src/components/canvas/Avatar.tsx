@@ -8,7 +8,7 @@ import type { Group, Mesh } from "three";
 
 import { useAppStore } from "@/store/use-app-store";
 
-import { CRANK, pedalPoint, rideState } from "./ride-state";
+import { crankAngle, pedalPoint, rideState } from "./ride-state";
 import { bodyYaw, poseAt } from "./track-path";
 
 const _y = new Vector3(0, 1, 0);
@@ -61,7 +61,7 @@ export function Avatar() {
         p.z + p.rz * rideState.offset
       );
       group.rotation.set(0, bodyYaw(tx, tz), 0);
-      poseRide(limbs.current, rideState.distance / CRANK);
+      poseRide(limbs.current, crankAngle(rideState.distance));
       return;
     }
 

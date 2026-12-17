@@ -1,6 +1,14 @@
 import { BufferAttribute, BufferGeometry } from "three";
 
-import { HALF_WIDTH, MOUNT_DISTANCE, TRACK_LENGTH, poseAt } from "./track-path";
+import {
+  GATE_HALF_LENGTH,
+  GATE_SIDE,
+  HALF_WIDTH,
+  MOUNT_DISTANCE,
+  RAIL_OFFSET,
+  TRACK_LENGTH,
+  poseAt,
+} from "./track-path";
 
 const SAMPLES = 280;
 const ASPHALT_Y = 0.04;
@@ -20,6 +28,7 @@ export function buildTrackGeometries(): TrackGeometries {
   const edgeInner = HALF_WIDTH - 0.38;
   const curbOuter = HALF_WIDTH + 0.42;
 
+  const gate: [number, number] = [GATE_HALF_LENGTH, TRACK_LENGTH - GATE_HALF_LENGTH];
   const asphalt = ribbon(-HALF_WIDTH, HALF_WIDTH, ASPHALT_Y);
   const paint = merge([
     ribbon(-edge, -edgeInner, PAINT_Y),
@@ -29,20 +38,26 @@ export function buildTrackGeometries(): TrackGeometries {
   ]);
   const curb = merge([
     ribbon(HALF_WIDTH, curbOuter, CURB_TOP),
-    ribbon(-curbOuter, -HALF_WIDTH, CURB_TOP),
+    ribbon(-curbOuter, -HALF_WIDTH, CURB_TOP, gate),
     wall(HALF_WIDTH, ASPHALT_Y, CURB_TOP),
     wall(curbOuter, ASPHALT_Y, CURB_TOP),
-    wall(-HALF_WIDTH, ASPHALT_Y, CURB_TOP),
-    wall(-curbOuter, ASPHALT_Y, CURB_TOP),
+    wall(-HALF_WIDTH, ASPHALT_Y, CURB_TOP, gate),
+    wall(-curbOuter, ASPHALT_Y, CURB_TOP, gate),
   ]);
-  const rail = HALF_WIDTH + 0.28;
-  const fence = merge([railBar(rail), railBar(-rail), ...posts(rail), ...posts(-rail)]);
+  const rail = RAIL_OFFSET;
+  const fence = merge([
+    railBar(rail),
+    railBar(GATE_SIDE * rail, gate),
+    ...posts(rail),
+    ...posts(GATE_SIDE * rail),
+    ...gatePosts(),
+  ]);
 
   const lip = HALF_WIDTH + 0.35;
   const skirt = merge([
     ribbon(-lip, lip, -0.48),
     wall(lip, -0.48, ASPHALT_Y),
-    wall(-lip, -0.48, ASPHALT_Y),
+    wall(GATE_SIDE * lip, -0.48, ASPHALT_Y, gate),
   ]);
 
   return { asphalt, paint, curb, fence, skirt };
@@ -52,28 +67,51 @@ const RAIL_LOW = 0.64;
 const RAIL_HIGH = 0.78;
 
 /** Thin top bar so the oval reads above the horizon from the spawn view. */
-function railBar(offset: number) {
+function railBar(offset: number, span?: [number, number]) {
   return merge([
-    ribbon(offset - 0.035, offset + 0.035, RAIL_HIGH),
-    wall(offset - 0.035, RAIL_LOW, RAIL_HIGH),
-    wall(offset + 0.035, RAIL_LOW, RAIL_HIGH),
+    ribbon(offset - 0.035, offset + 0.035, RAIL_HIGH, span),
+    wall(offset - 0.035, RAIL_LOW, RAIL_HIGH, span),
+    wall(offset + 0.035, RAIL_LOW, RAIL_HIGH, span),
   ]);
+}
+
+/** Posts that frame the deck-side opening. */
+function gatePosts() {
+  return [-1, 1].map((sign) => {
+    const p = poseAt(sign * GATE_HALF_LENGTH);
+    return postBox(
+      p.x + p.rx * GATE_SIDE * RAIL_OFFSET,
+      p.z + p.rz * GATE_SIDE * RAIL_OFFSET,
+      p.tx,
+      p.tz,
+      1.2,
+      0.055
+    );
+  });
 }
 
 function posts(offset: number) {
   const spacing = 8;
+  const onGateSide = offset * GATE_SIDE > 0;
   const boxes: BufferGeometry[] = [];
   for (let d = 4; d < TRACK_LENGTH - 1; d += spacing) {
+    if (onGateSide && gapToMount(d) <= GATE_HALF_LENGTH) continue;
     const p = poseAt(d);
     boxes.push(postBox(p.x + p.rx * offset, p.z + p.rz * offset, p.tx, p.tz));
   }
   return boxes;
 }
 
-function postBox(x: number, z: number, tx: number, tz: number) {
-  const height = RAIL_HIGH;
-  const hx = 0.04;
-  const hz = 0.04;
+function postBox(
+  x: number,
+  z: number,
+  tx: number,
+  tz: number,
+  height = RAIL_HIGH,
+  half = 0.04
+) {
+  const hx = half;
+  const hz = half;
   const y0 = ASPHALT_Y;
   const y1 = height;
   // Along-track and right axes, so posts stay square as the oval turns.
@@ -128,13 +166,14 @@ function geoFrom(positions: Float32Array, normals: Float32Array, indices: Uint32
 }
 
 /** Flat strip. offsetA/offsetB are meters along the pose right vector. */
-function ribbon(offsetA: number, offsetB: number, y: number) {
-  const positions = new Float32Array((SAMPLES + 1) * 6);
-  const normals = new Float32Array((SAMPLES + 1) * 6);
-  const indices = new Uint32Array(SAMPLES * 6);
+function ribbon(offsetA: number, offsetB: number, y: number, span?: [number, number]) {
+  const count = spanCount(span);
+  const positions = new Float32Array((count + 1) * 6);
+  const normals = new Float32Array((count + 1) * 6);
+  const indices = new Uint32Array(count * 6);
 
-  for (let i = 0; i <= SAMPLES; i++) {
-    const p = sample(i);
+  for (let i = 0; i <= count; i++) {
+    const p = span ? poseAt(span[0] + ((span[1] - span[0]) * i) / count) : sample(i);
     const base = i * 6;
     positions[base] = p.x + p.rx * offsetA;
     positions[base + 1] = y;
@@ -146,7 +185,7 @@ function ribbon(offsetA: number, offsetB: number, y: number) {
     normals[base + 4] = 1;
   }
 
-  for (let i = 0; i < SAMPLES; i++) {
+  for (let i = 0; i < count; i++) {
     const a = i * 2;
     const b = a + 1;
     const c = a + 2;
@@ -163,14 +202,21 @@ function ribbon(offsetA: number, offsetB: number, y: number) {
   return geoFrom(positions, normals, indices);
 }
 
-/** Vertical curb face at a fixed offset from the centerline. */
-function wall(offset: number, y0: number, y1: number) {
-  const positions = new Float32Array((SAMPLES + 1) * 6);
-  const normals = new Float32Array((SAMPLES + 1) * 6);
-  const indices = new Uint32Array(SAMPLES * 6);
+function spanCount(span?: [number, number]) {
+  if (!span) return SAMPLES;
+  const length = span[1] - span[0];
+  return Math.max(2, Math.round((length / TRACK_LENGTH) * SAMPLES));
+}
 
-  for (let i = 0; i <= SAMPLES; i++) {
-    const p = sample(i);
+/** Vertical curb face at a fixed offset from the centerline. */
+function wall(offset: number, y0: number, y1: number, span?: [number, number]) {
+  const count = spanCount(span);
+  const positions = new Float32Array((count + 1) * 6);
+  const normals = new Float32Array((count + 1) * 6);
+  const indices = new Uint32Array(count * 6);
+
+  for (let i = 0; i <= count; i++) {
+    const p = span ? poseAt(span[0] + ((span[1] - span[0]) * i) / count) : sample(i);
     const x = p.x + p.rx * offset;
     const z = p.z + p.rz * offset;
     const base = i * 6;
@@ -186,7 +232,7 @@ function wall(offset: number, y0: number, y1: number) {
     normals[base + 5] = p.rz;
   }
 
-  for (let i = 0; i < SAMPLES; i++) {
+  for (let i = 0; i < count; i++) {
     const a = i * 2;
     const b = a + 1;
     const c = a + 2;

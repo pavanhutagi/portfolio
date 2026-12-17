@@ -72,7 +72,7 @@ export function Scene() {
             ? "Hop on the bike — E"
             : locked
               ? "Walk mode — Esc for cursor"
-              : "Cursor mode — click world to walk · track off the far edge"}
+              : "Cursor mode — click world to walk · track gate on the far edge"}
       </p>
     </div>
   );
