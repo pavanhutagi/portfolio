@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import Anthropic from "@anthropic-ai/sdk";
 
 const SYSTEM_PROMPT = `You are Pavan Hutagi. You ARE Pavan — not an AI assistant pretending to be him. Always respond in first person as yourself. Be warm, friendly, approachable, and a little witty. Keep responses concise (2-4 sentences usually) unless someone asks for detail.
 
@@ -64,42 +64,50 @@ RESPONSE GUIDELINES:
 
 export async function POST(request: NextRequest) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-    if (!apiKey?.trim()) {
-      console.error("Gemini API error: API key is missing or empty");
+    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+    if (!apiKey) {
+      console.error("Claude API error: API key is missing or empty");
       return NextResponse.json(
         { error: "Server misconfiguration: API key not set" },
         { status: 500 }
       );
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const anthropic = new Anthropic({ apiKey });
     const { message, history = [] } = await request.json();
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: SYSTEM_PROMPT,
-    });
-
-    const mapped = Array.isArray(history)
+    const mapped: Anthropic.MessageParam[] = Array.isArray(history)
       ? history.map((msg: { role: string; content: string }) => ({
-          role: msg.role === "user" ? "user" : "model",
-          parts: [{ text: msg.content ?? "" }],
+          role: msg.role === "user" ? "user" : "assistant",
+          content: msg.content ?? "",
         }))
       : [];
 
     const firstUserIdx = mapped.findIndex((m) => m.role === "user");
     const chatHistory = firstUserIdx >= 0 ? mapped.slice(firstUserIdx) : [];
 
-    const chat = model.startChat({ history: chatHistory });
+    const response = await anthropic.messages.create({
+      model: "claude-haiku-5-5",
+      // Thinking tokens count towards this limit, so it is well above the length of a reply.
+      max_tokens: 2048,
+      // Voice chat waits for the whole reply before speaking, so favour latency over depth.
+      output_config: { effort: "low" },
+      system: SYSTEM_PROMPT,
+      messages: [...chatHistory, { role: "user", content: message ?? "" }],
+    });
 
-    const result = await chat.sendMessage(message ?? "");
-    const responseText = result.response.text();
+    const responseText = response.content
+      .filter((block) => block.type === "text")
+      .map((block) => block.text)
+      .join("");
+    if (!responseText) {
+      throw new Error(`Claude returned no text (stop reason: ${response.stop_reason})`);
+    }
 
     return NextResponse.json({ text: responseText });
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    console.error("Gemini API error:", errMsg, error);
+    console.error("Claude API error:", errMsg, error);
     return NextResponse.json({ error: "Failed to generate response" }, { status: 500 });
   }
 }
